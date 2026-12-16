@@ -1,4 +1,4 @@
-# Run CI checks and prepare a validated release artifact without publishing to a hosting service.
+# Run CI checks, prepare a release artifact, and deploy merged main commits.
 # For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python
 
 name: Python application
@@ -106,3 +106,78 @@ jobs:
             dist/*.whl
             dist/*.tar.gz
           if-no-files-found: error
+
+  deploy:
+    name: Deploy calculator
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, deploy]
+    needs: [build, release]
+    concurrency:
+      group: calculator-deploy
+      cancel-in-progress: false
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and deploy Docker image
+        run: |
+          set -Eeuo pipefail
+
+          image="learning-calculator:${GITHUB_SHA}"
+          rollback_container="learning-calculator-rollback"
+          docker build --pull -t "$image" .
+
+          if docker container inspect "$rollback_container" >/dev/null 2>&1; then
+            echo "Found leftover rollback container; refusing to overwrite it."
+            exit 1
+          fi
+
+          had_previous=false
+          rollback_deploy() {
+            if [ "$had_previous" = true ]; then
+              docker rm -f learning-calculator >/dev/null 2>&1 || true
+              docker rename "$rollback_container" learning-calculator
+              docker start learning-calculator
+            else
+              docker rm -f learning-calculator >/dev/null 2>&1 || true
+            fi
+          }
+
+          if docker container inspect learning-calculator >/dev/null 2>&1; then
+            docker rename learning-calculator "$rollback_container"
+            had_previous=true
+            if ! docker stop "$rollback_container"; then
+              rollback_deploy
+              exit 1
+            fi
+          fi
+
+          if ! docker run -d \
+            --name learning-calculator \
+            --restart unless-stopped \
+            -p 130.141.175.242:5051:5000 \
+            "$image"; then
+            rollback_deploy
+            exit 1
+          fi
+
+          healthy=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error \
+              http://130.141.175.242:5051/ >/dev/null; then
+              healthy=true
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "$healthy" != true ]; then
+            echo "New container failed its HTTP health check; restoring previous container."
+            rollback_deploy
+            exit 1
+          fi
+
+          if [ "$had_previous" = true ]; then
+            docker rm "$rollback_container"
+          fi
