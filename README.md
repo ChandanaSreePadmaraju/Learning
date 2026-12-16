@@ -24,6 +24,36 @@ not a production deployment.
 
 Run the arithmetic and UI tests with `python -m pytest tests/test_main.py`.
 
+## Run with Docker
+
+From the repository root, build the image and start the calculator:
+
+```bash
+docker build -t learning-calculator .
+docker run -d --name learning-calculator --restart unless-stopped \
+  -p "${BIND_IP:-127.0.0.1}:5051:5000" learning-calculator
+```
+
+By default, open [http://127.0.0.1:5051/](http://127.0.0.1:5051/) on the Docker
+host. In VS Code Remote SSH, forward port **5051** to preview it locally.
+For team access, set `BIND_IP` to the approved host interface address and use
+port **5051** on that address. The container uses Waitress over plain HTTP with
+no login. Restrict access to the intended network at the firewall; binding to
+a host interface alone does not enforce VPN-only access.
+
+Use `docker logs learning-calculator` to check logs and
+`docker stop learning-calculator` to stop it. To start the existing container
+again, run `docker start learning-calculator`. To deploy a rebuilt image, stop
+and remove the old container, then rebuild and run it again:
+
+```bash
+docker stop learning-calculator
+docker rm learning-calculator
+docker build -t learning-calculator .
+docker run -d --name learning-calculator --restart unless-stopped \
+  -p "${BIND_IP:-127.0.0.1}:5051:5000" learning-calculator
+```
+
 ## Pipeline
 
 The [workflow](.github/workflows/python-app.yml) runs on pushes to `main`,
@@ -52,6 +82,5 @@ running application or publish to PyPI. The previous PyPI publishing job failed
 because PyPI had no matching Trusted Publisher, and package publishing was not
 the intended deployment target.
 
-The calculator now provides a runnable application. Hosting deployment will be
-added after a platform is chosen. Its job must depend on the successful CI and
-release checks.
+The Docker deployment above is manual. No public hosting or automated Docker
+deployment is configured.

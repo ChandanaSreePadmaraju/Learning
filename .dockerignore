@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!src/
+!src/main.py
+!src/calculator_ui/
+!src/calculator_ui/__init__.py
+!src/calculator_ui/templates/
+!src/calculator_ui/templates/index.html
