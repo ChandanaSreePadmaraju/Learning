@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "learning-arithmetic-utils"
 version = "0.1.0"
 description = "Basic arithmetic utility functions"
+readme = "README.md"
 requires-python = ">=3.10"
 
 [tool.setuptools]
