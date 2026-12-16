@@ -67,6 +67,10 @@ version tags matching `v*`, and pull requests targeting `main`.
    functions plus division by zero.
 3. **Artifact upload:** save both distributions as a GitHub Actions artifact
    named `python-package-<run number>-<run attempt>`. Missing files fail the step.
+4. **Deployment (`deploy`):** after `build` and `release` pass on a push to
+   `main`, build the Docker image on the `learning-deploy` self-hosted runner,
+   replace the running calculator container, and check its HTTP response.
+   Pull requests and version tags do not run on the self-hosted runner.
 
 Tags such as `v0.2.0` set the package version to `0.2.0`; other runs use
 `0.1.<run number>`. Every configured step must succeed. The release job also
@@ -75,12 +79,14 @@ runs on pull requests; no publishing credentials are needed.
 To download a package, open **Actions > Python application > the successful
 run > Artifacts**.
 
-## Deployment status
+## Deployment
 
-This pipeline prepares a verified release artifact. It does **not** deploy a
-running application or publish to PyPI. The previous PyPI publishing job failed
-because PyPI had no matching Trusted Publisher, and package publishing was not
-the intended deployment target.
+Merging a pull request to `main` triggers deployment after CI and release
+verification succeed. The deploy job requires the repository's
+`learning-deploy` self-hosted runner to be online and able to use Docker. It
+binds the app to `130.141.175.242:5051`; if the new container fails its HTTP
+check, the previous container is restored. Pull-request checks run on GitHub's
+hosted runners and do not execute on the deployment server.
 
-The Docker deployment above is manual. No public hosting or automated Docker
-deployment is configured.
+The release artifact is uploaded to the workflow run; it is not published to
+PyPI. The Docker commands above remain available for manual deployment.
