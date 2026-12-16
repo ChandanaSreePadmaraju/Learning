@@ -2,6 +2,28 @@
 
 Arithmetic utilities used to learn CI/CD with GitHub Actions.
 
+## Calculator UI
+
+From the repository root, create and activate a virtual environment (skip
+creation if `.venv` already exists), install the project, and start the UI:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m flask --app calculator_ui run --port 5000
+```
+
+On a local machine, open http://127.0.0.1:5000. In VS Code Remote SSH, open
+the **Ports** panel, forward port **5000**, then use the forwarded address to
+open the page. Enter two numbers and click **Add**, **Subtract**, **Multiply**,
+or **Divide**. Invalid input and division by zero display an error.
+
+Stop the server with **Ctrl+C** in its terminal. This is a development server,
+not a production deployment.
+
+Run the arithmetic and UI tests with `python -m pytest tests/test_main.py`.
+
 ## Pipeline
 
 The [workflow](.github/workflows/python-app.yml) runs on pushes to `main`,
@@ -30,5 +52,6 @@ running application or publish to PyPI. The previous PyPI publishing job failed
 because PyPI had no matching Trusted Publisher, and package publishing was not
 the intended deployment target.
 
-Hosting deployment will be added after a platform and runnable application are
-chosen. Its job must depend on the successful CI and release checks.
+The calculator now provides a runnable application. Hosting deployment will be
+added after a platform is chosen. Its job must depend on the successful CI and
+release checks.
