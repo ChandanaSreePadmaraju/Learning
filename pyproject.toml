@@ -8,7 +8,13 @@ version = "0.1.0"
 description = "Basic arithmetic utility functions"
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = ["Flask>=3.1,<4"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
 py-modules = ["main"]
+packages = ["calculator_ui"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+calculator_ui = ["templates/*.html"]
