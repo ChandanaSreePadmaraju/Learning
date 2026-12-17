@@ -5,7 +5,7 @@ Arithmetic utilities used to learn CI/CD with GitHub Actions.
 ## Production
 
 The live calculator is available at [http://130.141.175.242:5051/](http://130.141.175.242:5051/).
-Merges to `main` are deployed automatically after CI and release verification pass.
+Merges to `main` are deployed automatically after CI passes.
 
 ## Calculator UI
 
@@ -79,3 +79,20 @@ deploy job requires the repository's
 binds the app to `130.141.175.242:5051`; if the new container fails its HTTP
 check, the previous container is restored. Pull-request checks run on GitHub's
 hosted runners and do not execute on the deployment server.
+
+```text
+GitHub (cloud)                          Your server (130.141.175.242)
+──────────────                          ─────────────────────────────
+push to main (usually a PR merge)
+   │
+   ├─ build job (GitHub machine)
+   │    lint + tests
+   │        │ pass
+   ▼        ▼
+deploy job queued  ◄──── checks for jobs ── runner service (learning-deploy)
+                   ───── sends job ───────►   checkout → docker build →
+                                               swap containers → health check
+                                                       │
+                                                       ▼
+                                               live at :5051
+```
