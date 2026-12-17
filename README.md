@@ -61,37 +61,21 @@ docker run -d --name learning-calculator --restart unless-stopped \
 
 ## Pipeline
 
-The [workflow](.github/workflows/python-app.yml) runs on pushes to `main`,
-version tags matching `v*`, and pull requests targeting `main`.
+The [workflow](.github/workflows/python-app.yml) runs on pushes to `main` and
+pull requests targeting `main`.
 
 1. **CI (`build`):** install dependencies, lint with flake8, and run pytest.
    Lint errors and test failures fail the job.
-2. **Release preparation (`release`):** after CI passes, build a wheel and source
-   distribution, validate their metadata with `twine check --strict`, install the
-   wheel in a clean virtual environment, and smoke-test all four arithmetic
-   functions plus division by zero.
-3. **Artifact upload:** save both distributions as a GitHub Actions artifact
-   named `python-package-<run number>-<run attempt>`. Missing files fail the step.
-4. **Deployment (`deploy`):** after `build` and `release` pass on a push to
+2. **Deployment (`deploy`):** after `build` passes on a push to
    `main`, build the Docker image on the `learning-deploy` self-hosted runner,
    replace the running calculator container, and check its HTTP response.
-   Pull requests and version tags do not run on the self-hosted runner.
-
-Tags such as `v0.2.0` set the package version to `0.2.0`; other runs use
-`0.1.<run number>`. Every configured step must succeed. The release job also
-runs on pull requests; no publishing credentials are needed.
-
-To download a package, open **Actions > Python application > the successful
-run > Artifacts**.
+   Pull requests only run CI and do not use the self-hosted runner.
 
 ## Deployment
 
-Merging a pull request to `main` triggers deployment after CI and release
-verification succeed. The deploy job requires the repository's
+Merging a pull request to `main` triggers deployment after CI succeeds. The
+deploy job requires the repository's
 `learning-deploy` self-hosted runner to be online and able to use Docker. It
 binds the app to `130.141.175.242:5051`; if the new container fails its HTTP
 check, the previous container is restored. Pull-request checks run on GitHub's
 hosted runners and do not execute on the deployment server.
-
-The release artifact is uploaded to the workflow run; it is not published to
-PyPI. The Docker commands above remain available for manual deployment.
