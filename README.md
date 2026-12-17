@@ -96,3 +96,19 @@ deploy job queued  ◄──── checks for jobs ── runner service (learni
                                                        ▼
                                                live at :5051
 ```
+
+### Deployment and rollback
+
+The deploy job builds the new Docker image while the current container continues
+serving traffic on port `5051`. It then renames and stops the current container
+as `learning-calculator-rollback` and starts the new container on port `5051`.
+The backup container is stopped.
+
+- **Health check succeeds:** keep the new container and remove the stopped
+  rollback container.
+- **Starting the new container or its health check fails:** remove the failed
+  container, rename the backup to `learning-calculator`, restart it on port
+  `5051`, and fail the deployment job.
+
+The Docker image is tagged with the deployed commit SHA. Removing the old
+container does not remove its image.
