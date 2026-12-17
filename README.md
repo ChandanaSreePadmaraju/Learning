@@ -2,6 +2,11 @@
 
 Arithmetic utilities used to learn CI/CD with GitHub Actions.
 
+## Production
+
+The live calculator is available at [http://130.141.175.242:5051/](http://130.141.175.242:5051/).
+Merges to `main` are deployed automatically after CI and release verification pass.
+
 ## Calculator UI
 
 From the repository root, create and activate a virtual environment (skip
