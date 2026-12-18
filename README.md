@@ -73,6 +73,9 @@ pull requests targeting `main`.
 
 ## Deployment
 
+For a step-by-step walkthrough you can adapt to another project, see the
+[direct deployment guide](DEPLOYMENT.md).
+
 Merging a pull request to `main` triggers deployment after CI succeeds. The
 deploy job requires the repository's
 `learning-deploy` self-hosted runner to be online and able to use Docker. It
